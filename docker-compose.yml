@@ -1,0 +1,46 @@
+services:
+  bdd-cobranza:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: dbCobranza
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-123}
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./bdd/01_recaudacion.sql:/docker-entrypoint-initdb.d/01_recaudacion.sql:ro
+      - datos-cobranza:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dbCobranza"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  recaudacion:
+    build: ./backend
+    depends_on:
+      bdd-cobranza:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${PERFIL:-simulado}
+      DB_URL: jdbc:postgresql://bdd-cobranza:5432/dbCobranza
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-123}
+      PARAMETRIZACION_GRPC: ${PARAMETRIZACION_GRPC:-host.docker.internal:9108}
+      IDENTIDAD_GRPC: ${IDENTIDAD_GRPC:-host.docker.internal:9109}
+      CARTERA_GRPC: ${CARTERA_GRPC:-host.docker.internal:9103}
+      CONTABILIDAD_GRPC: ${CONTABILIDAD_GRPC:-host.docker.internal:9105}
+      PASIVOS_URL: ${PASIVOS_URL:-http://host.docker.internal:8081}
+      RECAUDACION_NOVEDADES: /app/novedades
+      DEBITO_PROGRAMACION: ${DEBITO_PROGRAMACION:--}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - novedades-recaudacion:/app/novedades
+    ports:
+      - "8104:8104"
+      - "9104:9104"
+
+volumes:
+  datos-cobranza:
+  novedades-recaudacion:

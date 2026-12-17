@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package banquito.recaudacion;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.recaudacion.grpc";
+
+service RecaudacionGrpc {
+  rpc ProcesarRecaudacionDia (PeticionFechaNegocio) returns (RespuestaRecaudacionDia);
+  rpc EjecutarDebitoPreventivo (PeticionFechaNegocio) returns (RespuestaDebitoPreventivo);
+}
+
+message PeticionFechaNegocio {
+  string fecha_negocio = 1;
+}
+
+message RespuestaRecaudacionDia {
+  string nombre_archivo = 1;
+  string estado = 2;
+  string codigo_error = 3;
+  int32 aceptados = 4;
+  int32 rechazados = 5;
+  int32 duplicados = 6;
+  string monto_total = 7;
+}
+
+message RespuestaDebitoPreventivo {
+  string fecha_negocio = 1;
+  int32 ordenes_creadas = 2;
+  int32 completadas = 3;
+  int32 parciales = 4;
+  int32 sin_fondos = 5;
+  int32 en_conciliacion = 6;
+  int32 fallidas = 7;
+  string monto_solicitado = 8;
+  string monto_cobrado = 9;
+}

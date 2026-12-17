@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package banquito.cartera;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.cartera.grpc";
+
+service CarteraGrpc {
+  rpc ListarCuotasExigibles (PeticionListarCuotasExigibles) returns (RespuestaListarCuotasExigibles);
+  rpc AplicarCobro (PeticionAplicarCobro) returns (RespuestaAplicarCobro);
+}
+
+message PeticionListarCuotasExigibles {
+  string fecha_negocio = 1;
+}
+
+message CuotaExigible {
+  string numero_operacion = 1;
+  string cedula_cliente = 2;
+  string cuenta_principal = 3;
+  string monto_exigible = 4;
+}
+
+message RespuestaListarCuotasExigibles {
+  repeated CuotaExigible cuotas = 1;
+}
+
+message PeticionAplicarCobro {
+  string uuid_transaccion = 1;
+  string numero_operacion = 2;
+  string cedula_cliente = 3;
+  string monto = 4;
+  string fecha_hora_cobro = 5;
+  string canal = 6;
+  string fecha_negocio = 7;
+}
+
+message RespuestaAplicarCobro {
+  bool aplicado = 1;
+  string codigo_rechazo = 2;
+  string aplicado_seguro = 3;
+  string aplicado_mora = 4;
+  string aplicado_interes = 5;
+  string aplicado_capital = 6;
+  string aplicado_anticipado = 7;
+  string excedente_devolver = 8;
+}
