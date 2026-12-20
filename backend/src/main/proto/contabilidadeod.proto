@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package banquito.contabilidadeod;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.contabilidadeod.grpc";
+
+service ContabilidadEodGrpc {
+  rpc ObtenerFechaNegocio (PeticionObtenerFechaNegocio) returns (RespuestaObtenerFechaNegocio);
+  rpc RegistrarDesembolso (PeticionRegistrarDesembolso) returns (RespuestaRegistrarAsiento);
+  rpc RegistrarPago (PeticionRegistrarPago) returns (RespuestaRegistrarAsiento);
+}
+
+message PeticionObtenerFechaNegocio {
+}
+
+message RespuestaObtenerFechaNegocio {
+  string fecha_negocio = 1;
+}
+
+message PeticionRegistrarDesembolso {
+  int32 id_operacion = 1;
+  string numero_operacion = 2;
+  string fecha = 3;
+  string monto_aprobado = 4;
+  string monto_neto = 5;
+  string contribucion_solca = 6;
+}
+
+message PeticionRegistrarPago {
+  string clave_pago = 1;
+  int32 id_operacion = 2;
+  string numero_operacion = 3;
+  string fecha = 4;
+  string estado_cartera = 5;
+  string capital = 6;
+  string interes = 7;
+  string mora = 8;
+  string seguro = 9;
+  bool es_recuperacion = 10;
+}
+
+message RespuestaRegistrarAsiento {
+  int32 id_asiento = 1;
+  string tipo_asiento = 2;
+  string total_debito = 3;
+  string total_credito = 4;
+  bool repetido = 5;
+}

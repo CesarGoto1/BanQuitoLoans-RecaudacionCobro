@@ -121,7 +121,7 @@ class ServicioDebitoPreventivoImpl implements ServicioDebitoPreventivo {
         RespuestaDebitoPasivos respuesta;
         try {
             respuesta = pasivos.solicitarDebito(new SolicitudDebitoPasivos(orden.numeroOperacion(),
-                    orden.cedulaCliente(), orden.numeroCuentaPrincipal(), pendiente, true, true));
+                    orden.cedulaCliente(), orden.numeroCuentaPrincipal(), pendiente, true, true, clave, fechaNegocio));
         } catch (ErrorDebitoPasivos error) {
             resolverError(orden, intento, error);
             return;
@@ -167,7 +167,7 @@ class ServicioDebitoPreventivoImpl implements ServicioDebitoPreventivo {
 
     private String estadoIntento(String estadoPasivos) {
         return switch (estadoPasivos) {
-            case "PAGADA" -> "TOTAL";
+            case "TOTAL", "PAGADA" -> "TOTAL";
             case "PARCIAL" -> "PARCIAL";
             case "SIN_FONDOS" -> "SIN_FONDOS";
             default -> "ERROR";

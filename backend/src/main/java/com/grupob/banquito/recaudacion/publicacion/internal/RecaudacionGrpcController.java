@@ -1,5 +1,7 @@
 package com.grupob.banquito.recaudacion.publicacion.internal;
 
+import com.grupob.banquito.recaudacion.grpc.PeticionPeriodoCobro;
+import com.grupob.banquito.recaudacion.grpc.RespuestaEfectividadCobro;
 import com.grupob.banquito.recaudacion.archivo.ResultadoArchivo;
 import com.grupob.banquito.recaudacion.archivo.ServicioArchivoRecaudacion;
 import com.grupob.banquito.recaudacion.clientes.ServicioNoDisponibleException;
@@ -20,10 +22,28 @@ public class RecaudacionGrpcController extends RecaudacionGrpcGrpc.RecaudacionGr
 
     private final ServicioArchivoRecaudacion archivos;
     private final ServicioDebitoPreventivo debitos;
+    private final ConsultaEfectividadCobro efectividad;
 
-    public RecaudacionGrpcController(ServicioArchivoRecaudacion archivos, ServicioDebitoPreventivo debitos) {
+    public RecaudacionGrpcController(ServicioArchivoRecaudacion archivos, ServicioDebitoPreventivo debitos,
+            ConsultaEfectividadCobro efectividad) {
         this.archivos = archivos;
         this.debitos = debitos;
+        this.efectividad = efectividad;
+    }
+
+    @Override
+    public void consultarEfectividadCobro(PeticionPeriodoCobro peticion, StreamObserver<RespuestaEfectividadCobro> observador) {
+        try {
+            LocalDate desde = LocalDate.parse(peticion.getFechaDesde());
+            LocalDate hasta = LocalDate.parse(peticion.getFechaHasta());
+            if (hasta.isBefore(desde)) {
+                throw new DateTimeParseException("rango", peticion.getFechaHasta(), 0);
+            }
+            observador.onNext(efectividad.consultar(desde, hasta));
+            observador.onCompleted();
+        } catch (DateTimeParseException excepcion) {
+            observador.onError(Status.INVALID_ARGUMENT.withDescription("El periodo no es válido.").asRuntimeException());
+        }
     }
 
     @Override

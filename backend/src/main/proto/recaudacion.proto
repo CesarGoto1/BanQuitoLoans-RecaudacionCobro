@@ -8,6 +8,7 @@ option java_package = "com.grupob.banquito.recaudacion.grpc";
 service RecaudacionGrpc {
   rpc ProcesarRecaudacionDia (PeticionFechaNegocio) returns (RespuestaRecaudacionDia);
   rpc EjecutarDebitoPreventivo (PeticionFechaNegocio) returns (RespuestaDebitoPreventivo);
+  rpc ConsultarEfectividadCobro (PeticionPeriodoCobro) returns (RespuestaEfectividadCobro);
 }
 
 message PeticionFechaNegocio {
@@ -34,4 +35,24 @@ message RespuestaDebitoPreventivo {
   int32 fallidas = 7;
   string monto_solicitado = 8;
   string monto_cobrado = 9;
+}
+
+message PeticionPeriodoCobro {
+  string fecha_desde = 1;
+  string fecha_hasta = 2;
+}
+
+message RespuestaEfectividadCobro {
+  string fecha_desde = 1;
+  string fecha_hasta = 2;
+  int32 ordenes_debito = 3;
+  int32 ordenes_completadas = 4;
+  int32 ordenes_parciales = 5;
+  int32 ordenes_sin_fondos = 6;
+  int32 ordenes_fallidas = 7;
+  string monto_exigible_debito = 8;
+  string monto_cobrado_debito = 9;
+  int32 registros_recaudacion = 10;
+  int32 registros_aceptados = 11;
+  string monto_recaudacion = 12;
 }

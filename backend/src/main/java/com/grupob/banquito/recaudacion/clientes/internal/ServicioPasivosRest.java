@@ -28,14 +28,18 @@ class ServicioPasivosRest implements ServicioPasivos {
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(Duration.ofSeconds(3));
         fabrica.setReadTimeout(Duration.ofSeconds(plazoLectura));
-        this.cliente = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();
+        this.cliente = RestClient.builder().baseUrl(url).requestFactory(fabrica)
+                .defaultHeader("X-Identificacion", "recaudacion")
+                .defaultHeader("X-Rol", "ANALISTA")
+                .build();
     }
 
     @Override
     public RespuestaDebitoPasivos solicitarDebito(SolicitudDebitoPasivos solicitud) {
         try {
             RespuestaDebitoPasivos respuesta = cliente.post()
-                    .uri("/api/pasivos/debitos/solicitar")
+                    .uri("/api/v1/pasivos/debitos/solicitar")
+                    .header("X-Idempotencia-Key", solicitud.idempotenciaKey())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(solicitud)
                     .retrieve()
