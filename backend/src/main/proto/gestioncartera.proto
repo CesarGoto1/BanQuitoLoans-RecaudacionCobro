@@ -1,0 +1,235 @@
+syntax = "proto3";
+
+package banquito.gestioncartera;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.gestioncartera.grpc";
+
+service GestionCarteraGrpc {
+  rpc ObtenerSaldoOperacion (PeticionObtenerSaldoOperacion) returns (RespuestaObtenerSaldoOperacion);
+  rpc ListarCuotasPorCobrar (PeticionListarCuotasPorCobrar) returns (RespuestaListarCuotasPorCobrar);
+  rpc ListarOperacionesConCuotasVencidas (PeticionListarOperacionesConCuotasVencidas) returns (RespuestaListarOperacionesConCuotasVencidas);
+  rpc ListarCuotasVencidas (PeticionListarCuotasVencidas) returns (RespuestaListarCuotasVencidas);
+  rpc AplicarPago (PeticionAplicarPago) returns (RespuestaAplicarPago);
+  rpc RegistrarMora (PeticionRegistrarMora) returns (RespuestaRegistrarMora);
+  rpc CambiarEstadoOperacion (PeticionCambiarEstadoOperacion) returns (RespuestaCambiarEstadoOperacion);
+  rpc EjecutarEtapaCierre (PeticionEjecutarEtapaCierre) returns (RespuestaEjecutarEtapaCierre);
+  rpc ObtenerCorteCartera (PeticionObtenerCorteCartera) returns (RespuestaObtenerCorteCartera);
+  rpc ConsultarMoraCliente (PeticionConsultarMoraCliente) returns (RespuestaConsultarMoraCliente);
+  rpc ListarOperacionesVigentes (PeticionListarOperacionesVigentes) returns (RespuestaListarOperacionesVigentes);
+  rpc RegistrarFotografiaCartera (PeticionRegistrarFotografiaCartera) returns (RespuestaRegistrarFotografiaCartera);
+  rpc ConsultarFotografiaCartera (PeticionFotografiaCartera) returns (RespuestaFotografiaCartera);
+}
+
+message PeticionObtenerSaldoOperacion {
+  int32 id_operacion = 1;
+}
+
+message RespuestaObtenerSaldoOperacion {
+  Operacion operacion = 1;
+}
+
+message Operacion {
+  int32 id_operacion = 1;
+  string numero_operacion = 2;
+  int32 id_cliente = 3;
+  string cedula_cliente = 4;
+  string monto_aprobado = 5;
+  string saldo_capital = 6;
+  int32 dias_mora = 7;
+  string estado_cartera = 8;
+  string tasa_nominal = 9;
+  string fecha_desembolso = 10;
+  string sistema_amortizacion = 11;
+  int32 plazo_meses = 12;
+}
+
+message PeticionListarCuotasPorCobrar {
+  string fecha = 1;
+}
+
+message RespuestaListarCuotasPorCobrar {
+  repeated CuotaPorCobrar cuotas = 1;
+}
+
+message CuotaPorCobrar {
+  int32 id_operacion = 1;
+  string numero_operacion = 2;
+  string cedula_cliente = 3;
+  string cuenta_destino = 4;
+  int32 numero_cuota = 5;
+  string fecha_vencimiento = 6;
+  string valor_pendiente = 7;
+}
+
+message PeticionListarOperacionesConCuotasVencidas {
+  string fecha = 1;
+}
+
+message RespuestaListarOperacionesConCuotasVencidas {
+  repeated int32 ids_operacion = 1;
+}
+
+message PeticionListarCuotasVencidas {
+  int32 id_operacion = 1;
+  string fecha = 2;
+}
+
+message RespuestaListarCuotasVencidas {
+  repeated CuotaVencida cuotas = 1;
+}
+
+message CuotaVencida {
+  int32 numero_cuota = 1;
+  string fecha_vencimiento = 2;
+  string capital_pendiente = 3;
+  string interes_pendiente = 4;
+  string seguro_pendiente = 5;
+  string mora_acumulada = 6;
+  string mora_pagada = 7;
+}
+
+message PeticionAplicarPago {
+  string uuid_cobro = 1;
+  int32 id_operacion = 2;
+  string monto = 3;
+  string origen_pago = 4;
+  string fecha_pago = 5;
+  string numero_operacion = 6;
+  string cedula_cliente = 7;
+}
+
+message RespuestaAplicarPago {
+  int32 id_pago = 1;
+  string monto_recibido = 2;
+  string monto_aplicado = 3;
+  string excedente_devuelto = 4;
+  bool es_recuperacion = 5;
+  bool repetido = 6;
+  string estado_cartera = 7;
+  repeated DetallePago detalles = 8;
+}
+
+message DetallePago {
+  int32 numero_cuota = 1;
+  string aplicado_seguro = 2;
+  string aplicado_mora = 3;
+  string aplicado_interes = 4;
+  string aplicado_capital = 5;
+  string anticipado = 6;
+}
+
+message PeticionRegistrarMora {
+  int32 id_operacion = 1;
+  string fecha = 2;
+  int32 dias_mora = 3;
+  repeated MoraCuota moras = 4;
+}
+
+message MoraCuota {
+  int32 numero_cuota = 1;
+  string mora_acumulada = 2;
+}
+
+message RespuestaRegistrarMora {
+  int32 id_operacion = 1;
+  int32 dias_mora = 2;
+}
+
+message PeticionCambiarEstadoOperacion {
+  int32 id_operacion = 1;
+  string estado_cartera = 2;
+  string motivo = 3;
+  string fecha = 4;
+}
+
+message RespuestaCambiarEstadoOperacion {
+  int32 id_operacion = 1;
+  string estado_anterior = 2;
+  string estado_cartera = 3;
+}
+
+message PeticionEjecutarEtapaCierre {
+  string etapa = 1;
+  string fecha = 2;
+}
+
+message RespuestaEjecutarEtapaCierre {
+  string etapa = 1;
+  string fecha = 2;
+  int32 operaciones_procesadas = 3;
+  string interes_reconocido = 4;
+  string interes_cuentas_orden = 5;
+  string ajustes_devengo = 6;
+}
+
+message PeticionObtenerCorteCartera {
+}
+
+message RespuestaObtenerCorteCartera {
+  repeated CorteCartera cortes = 1;
+}
+
+message CorteCartera {
+  string estado_cartera = 1;
+  int32 operaciones = 2;
+  string saldo_capital = 3;
+}
+
+message PeticionConsultarMoraCliente {
+  string cedula_cliente = 1;
+}
+
+message RespuestaConsultarMoraCliente {
+  bool tiene_mora = 1;
+  int32 dias_mora_maximo = 2;
+}
+
+message PeticionListarOperacionesVigentes {
+}
+
+message RespuestaListarOperacionesVigentes {
+  repeated Operacion operaciones = 1;
+}
+
+message ClasificacionFotografia {
+  int32 id_operacion = 1;
+  string codigo_tramo = 2;
+  string valor_provision = 3;
+}
+
+message PeticionRegistrarFotografiaCartera {
+  string fecha_corte = 1;
+  repeated ClasificacionFotografia operaciones = 2;
+}
+
+message RespuestaRegistrarFotografiaCartera {
+  string fecha_corte = 1;
+  int32 operaciones = 2;
+  bool repetida = 3;
+}
+
+message PeticionFotografiaCartera {
+  string fecha_corte = 1;
+}
+
+message OperacionFotografia {
+  int32 id_operacion = 1;
+  int32 id_cliente = 2;
+  string codigo_tramo = 3;
+  string estado_cartera = 4;
+  int32 dias_mora = 5;
+  string saldo_capital = 6;
+  string valor_provision = 7;
+  string monto_original = 8;
+  int32 plazo_meses = 9;
+  string sistema_amortizacion = 10;
+  string numero_operacion = 11;
+  string interes_devengado_acumulado = 12;
+  string mora_acumulada = 13;
+}
+
+message RespuestaFotografiaCartera {
+  bool confirmada = 1;
+  repeated OperacionFotografia operaciones = 2;
+}
